@@ -9,10 +9,10 @@
     "220", "150", "SOCK", "GLOVE",
     "GEOTHERMAL", " HAT ", "HIKING", "ANKLE", "EARHED",
     "BEANIE", "180 LONG", "FIRST ASCENT", "FULLY", "LINER",
-    "EXOTHERMAL", "TORLESSE"
+    "EXOTHERMAL", "TORLESSE", "test"
   ];
   const DEFAULT_SIZES = [
-    "ST", "OS", "S1", "S2", "S3", "W1", "W2", "LHZ", "RHZ"
+    "ST", "OS", "S1", "S2", "S3", "W1", "W2", "LHZ", "RHZ", "test"
   ];
 
   function defaults() {
