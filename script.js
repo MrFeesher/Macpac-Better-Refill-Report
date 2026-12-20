@@ -112,7 +112,7 @@
     return { kept, excluded, invalid, ignored, dates: [...dates] };
   }
 
-  function formatText(result) {
+  function reportColumns(result) {
     const labels = ["Prod", "Col", "Name", "Sz", "Sold", "SOH"];
     const fields = result.kept.map(row =>
       [row.code, row.colour, row.name, row.size, String(row.sold), String(row.soh)]
@@ -121,6 +121,22 @@
       fields.reduce((width, row) => Math.max(width, row[index].length),
         Math.max(index === 2 ? 15 : 0, label.length))
     );
+    return { labels, fields, widths };
+  }
+
+  // Fit all six non-wrapping columns in the printable area. Courier New
+  // and Liberation Mono have ~0.6em glyphs; allow 0.62em plus cell padding.
+  function receiptFontSize(result, widthMm) {
+    const { widths } = reportColumns(result);
+    const characters = widths.reduce((total, width) => total + width, 0);
+    const cellPaddingMm = widths.length * 0.32;
+    const maxFontPt = widthMm === 48 ? 7 : 8;
+    const fitPt = (widthMm - cellPaddingMm - 1.2) / (characters * 0.62 * 25.4 / 72);
+    return Math.floor(Math.min(maxFontPt, fitPt) * 100) / 100;
+  }
+
+  function formatText(result) {
+    const { labels, fields, widths } = reportColumns(result);
     const format = row => row.map((cell, index) =>
       index >= 4 ? cell.padStart(widths[index]) : cell.padEnd(widths[index])
     ).join(" ");
@@ -134,7 +150,7 @@
     ].join("\n");
   }
 
-  const api = { defaults, parseCodes, parseLine, filterReport, formatText, DEFAULT_CODES, DEFAULT_KEYWORDS, DEFAULT_SIZES };
+  const api = { defaults, parseCodes, parseLine, filterReport, formatText, receiptFontSize, DEFAULT_CODES, DEFAULT_KEYWORDS, DEFAULT_SIZES };
   if (typeof module === "object" && module.exports) {
     module.exports = api;
     return;
@@ -157,6 +173,7 @@
   ];
   let currentResult = null;
   let stale = false;
+  let rowActionButtons = [];
 
   function formatCodeList(codes) {
     const sorted = [...new Set(codes)].sort();
@@ -208,6 +225,7 @@
 
   function setOutputEnabled(enabled) {
     ["copyButton", "downloadButton", "printButton"].forEach(id => { $(id).disabled = !enabled; });
+    rowActionButtons.forEach(button => { button.disabled = !enabled; });
   }
 
   function markStale() {
@@ -334,7 +352,10 @@
         button.className = "exclude-row";
         button.textContent = "Exclude";
         button.setAttribute("aria-label", "Exclude product " + row.code + " from future reports");
-        button.addEventListener("click", () => applyQuickEdit(quickLists[0], row.code, true, true));
+        button.addEventListener("click", () => {
+          if (!stale) applyQuickEdit(quickLists[0], row.code, true, true);
+        });
+        rowActionButtons.push(button);
         td.append(button);
         tr.append(td);
       }
@@ -369,6 +390,9 @@
     $("reportDate").textContent = result.dates.length
       ? "Transaction date: " + result.dates.join(", ") : "";
     $("printTotal").textContent = "Total rows to replenish: " + result.kept.length;
+    rowActionButtons = [];
+    document.body.style.setProperty("--receipt-font-80", receiptFontSize(result, 68) + "pt");
+    document.body.style.setProperty("--receipt-font-58", receiptFontSize(result, 48) + "pt");
     appendRows($("resultBody"), result.kept, false);
     appendRows($("excludedBody"), result.excluded, true);
     $("tableWrap").hidden = !result.kept.length;
@@ -395,6 +419,7 @@
     reportInput.value = "";
     currentResult = null;
     stale = false;
+    rowActionButtons = [];
     document.body.classList.remove("stale");
     $("outputPanel").hidden = true;
     // Purge report data from the DOM too, rather than merely hiding it.
