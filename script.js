@@ -132,7 +132,7 @@
     const cellPaddingMm = widths.length * 0.32;
     const maxFontPt = widthMm === 48 ? 7 : 8;
     const fitPt = (widthMm - cellPaddingMm - 1.2) / (characters * 0.62 * 25.4 / 72);
-    return Math.floor(Math.min(maxFontPt, fitPt) * 100) / 100;
+    return (Math.floor(Math.min(maxFontPt, fitPt) * 100) / 100) * 1.5;
   }
 
   function formatText(result) {
