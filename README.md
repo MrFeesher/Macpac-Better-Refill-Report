@@ -13,17 +13,6 @@ Unzip the project, then double-click `index.html` to open it in a current browse
 5. Choose the receipt printer in the browser print dialog, set the printer driver's paper size to match your roll, use 100% scale and disable browser headers and footers. Use no browser margins if your printer supports it. The narrow layout has no row dividers, compact columns and repeating table headers when the driver paginates. The narrower option may wrap product names to preserve the full text.
 6. You can also copy the compact text or download a text file.
 
-## Put it on GitHub Pages
-
-1. Create a new GitHub repository, for example `stock-refill-tool`.
-2. Upload the contents of this project to its root. In particular, `index.html`, `style.css`, `catalogue.js` and `script.js` must be next to each other at the root, not inside an extra folder.
-3. Commit the files to the `main` branch.
-4. Open the repository's **Settings → Pages**.
-5. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, and click **Save**.
-6. When deployment finishes, use the published site address shown in Settings → Pages, usually `https://YOUR-USERNAME.github.io/stock-refill-tool/`.
-7. Bookmark that address on the approved work computers.
-
-GitHub Free supports Pages for public repositories. A public repository/site is accessible to others, so **never commit actual stock refill reports, internal inventory/sales data, or personal information**. Use only the app source and non-confidential product codes. Ask your workplace's IT or management whether GitHub hosting is approved; opening the local HTML file from an approved internal location is an offline alternative.
 
 ## Filtering rules
 
