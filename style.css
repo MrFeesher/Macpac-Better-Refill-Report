@@ -142,7 +142,8 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding-top: 
     margin: 0;
     color: #000;
     background: #fff;
-  }
+    font-weight: bold; /* Or use a higher number like 700, 800, or 900 */
+  }  
   body.receipt-58 {
     --receipt-width: 48mm;
     --receipt-font: var(--receipt-font-58, 6pt);
