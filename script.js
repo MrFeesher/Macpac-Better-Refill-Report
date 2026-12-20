@@ -433,15 +433,6 @@
     element.addEventListener("input", () => { refreshSettings(); markStale(); });
   });
   complexSizes.addEventListener("input", markStale);
-  // The printer driver sets the actual paper size; this switch fits the content
-  // to the printable width of the receipt roll.
-  const receiptWidth = $("receiptWidth");
-  function updateReceiptWidth() {
-    if (receiptWidth.value === "58") document.body.classList.add("receipt-58");
-    else document.body.classList.remove("receipt-58");
-  }
-  receiptWidth.addEventListener("change", updateReceiptWidth);
-  updateReceiptWidth();
 
   $("saveFilters").addEventListener("click", () => {
     try {
