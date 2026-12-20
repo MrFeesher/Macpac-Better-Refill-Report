@@ -7,7 +7,7 @@
     "112880", "113178", "115429",
     "118552", "119119", "120430",
     "122578", "122657", "123708",
-    "123712", "123754", "124193", "test"
+    "123712", "123754", "124193",
   ];
   if (typeof module === "object" && module.exports) module.exports = codes;
   else root.REFILL_EXCLUDED_CODES = codes;
