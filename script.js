@@ -149,6 +149,12 @@
   const sizeInput = $("sizeInput");
   const allowInput = $("allowInput");
   const complexSizes = $("excludeComplexSizes");
+  const quickLists = [
+    { key: "codes", list: $("codesList"), input: $("newCode"), button: $("addCode"), label: "product code" },
+    { key: "keywords", list: $("keywordsList"), input: $("newKeyword"), button: $("addKeyword"), label: "keyword" },
+    { key: "sizes", list: $("sizesList"), input: $("newSize"), button: $("addSize"), label: "size" },
+    { key: "allowCodes", list: $("allowList"), input: $("newAllow"), button: $("addAllow"), label: "always-include code" }
+  ];
   let currentResult = null;
   let stale = false;
 
@@ -214,9 +220,99 @@
 
   function refreshSettings() {
     const { codes, invalid } = parseCodes(codeInput.value);
+    const allow = parseCodes(allowInput.value);
     $("codeCount").textContent = "(" + codes.length + ")";
     $("filterSummary").textContent = codes.length + " product codes · editable name and size filters"
-      + (invalid.length ? " · Check invalid codes" : "");
+      + (invalid.length || allow.invalid.length ? " · Check invalid codes" : "");
+    const lists = {
+      codes,
+      keywords: [...new Set(keywordInput.value.split(/\r?\n/).map(v => v.toUpperCase()).filter(v => v.trim()))],
+      sizes: [...new Set(sizeInput.value.split(/[\s,;]+/).map(v => v.toUpperCase()).filter(Boolean))],
+      allowCodes: allow.codes
+    };
+    for (const field of quickLists) {
+      const fragment = document.createDocumentFragment();
+      for (const value of lists[field.key]) {
+        const chip = document.createElement("span");
+        chip.className = "filter-chip";
+        const text = document.createElement("span");
+        text.className = "chip-value";
+        text.textContent = value;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove " + field.label + " " + value);
+        remove.addEventListener("click", () => applyQuickEdit(field, value, false));
+        chip.append(text, remove);
+        fragment.append(chip);
+      }
+      if (!lists[field.key].length) {
+        const empty = document.createElement("span");
+        empty.className = "helper";
+        empty.textContent = "None";
+        fragment.append(empty);
+      }
+      field.list.replaceChildren(fragment);
+    }
+  }
+
+  function storeSettings(settings) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function applyQuickEdit(field, rawValue, adding, fromRow = false) {
+    const status = fromRow ? $("actionStatus") : $("settingsStatus");
+    const isCode = field.key === "codes" || field.key === "allowCodes";
+    const value = (field.key === "keywords" ? rawValue : rawValue.trim()).toUpperCase();
+    if (!value.trim() || (isCode && !/^\d{6}$/.test(value))) {
+      status.textContent = isCode ? "Enter a six-digit product code." : "Enter a " + field.label + ".";
+      return false;
+    }
+    if (field.key === "sizes" && /[\s,;]/.test(value)) {
+      status.textContent = "Enter one size at a time.";
+      return false;
+    }
+    let settings;
+    try { settings = getSettings(); }
+    catch (error) {
+      status.textContent = error.message + " Fix the bulk list in Exclusion settings first.";
+      return false;
+    }
+    const list = settings[field.key];
+    // Explicitly excluding a retained product also removes its always-include override.
+    const removeOverride = adding && field.key === "codes" && settings.allowCodes.includes(value);
+    if (adding && list.includes(value) && !removeOverride) {
+      status.textContent = value + " is already in this list.";
+      return false;
+    }
+    settings[field.key] = adding ? [...new Set([...list, value])] : list.filter(item => item !== value);
+    if (removeOverride) settings.allowCodes = settings.allowCodes.filter(item => item !== value);
+    setSettings(settings);
+    const saved = storeSettings(getSettings());
+    markStale();
+    if (currentResult && reportInput.value.trim()) generate(false);
+    const message = (fromRow ? "Excluded product " + value + " (all colours and sizes). Remove its code in Exclusion settings to undo."
+      : (adding ? "Added " : "Removed ") + field.label + " " + value + ".")
+      + (removeOverride ? " Removed its always-include override." : "")
+      + (saved ? " Saved in this browser." : " Browser storage unavailable; change applies to this session only.");
+    status.textContent = message;
+    return true;
+  }
+
+  for (const field of quickLists) {
+    const add = () => {
+      if (applyQuickEdit(field, field.input.value, true)) field.input.value = "";
+      field.input.focus();
+    };
+    field.button.addEventListener("click", add);
+    field.input.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); add(); }
+    });
   }
 
   function appendRows(tbody, rows, showReason) {
@@ -230,12 +326,24 @@
         td.textContent = String(value);
         tr.append(td);
       });
+      if (!showReason) {
+        const td = document.createElement("td");
+        td.className = "row-action";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "exclude-row";
+        button.textContent = "Exclude";
+        button.setAttribute("aria-label", "Exclude product " + row.code + " from future reports");
+        button.addEventListener("click", () => applyQuickEdit(quickLists[0], row.code, true, true));
+        td.append(button);
+        tr.append(td);
+      }
       fragment.append(tr);
     });
     tbody.replaceChildren(fragment);
   }
 
-  function generate() {
+  function generate(shouldScroll = true) {
     setMessage($("inputMessage"), "");
     if (!reportInput.value.trim()) {
       setMessage($("inputMessage"), "Paste a stock refill report first.");
@@ -278,10 +386,10 @@
         : "";
     setMessage($("warning"), warning);
     setOutputEnabled(result.kept.length > 0);
-    $("outputPanel").scrollIntoView({ block: "start", behavior: "smooth" });
+    if (shouldScroll) $("outputPanel").scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
-  $("generateButton").addEventListener("click", generate);
+  $("generateButton").addEventListener("click", () => generate());
   reportInput.addEventListener("input", markStale);
   $("clearButton").addEventListener("click", () => {
     reportInput.value = "";
@@ -296,10 +404,10 @@
     reportInput.focus();
   });
 
-  codeInput.addEventListener("input", () => { refreshSettings(); markStale(); });
-  [keywordInput, sizeInput, allowInput, complexSizes].forEach(element => {
-    element.addEventListener("input", markStale);
+  [codeInput, keywordInput, sizeInput, allowInput].forEach(element => {
+    element.addEventListener("input", () => { refreshSettings(); markStale(); });
   });
+  complexSizes.addEventListener("input", markStale);
   // The printer driver sets the actual paper size; this switch fits the content
   // to the printable width of the receipt roll.
   const receiptWidth = $("receiptWidth");
@@ -312,8 +420,11 @@
 
   $("saveFilters").addEventListener("click", () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(getSettings()));
-      $("settingsStatus").textContent = "Filters saved in this browser.";
+      const settings = getSettings();
+      $("settingsStatus").textContent = storeSettings(settings)
+        ? "Filters saved in this browser."
+        : "Browser storage unavailable; changes apply to this session only.";
+      if (currentResult && reportInput.value.trim()) generate(false);
     } catch (error) {
       $("settingsStatus").textContent = error.message || "Could not save local settings.";
     }
@@ -322,6 +433,7 @@
   $("resetFilters").addEventListener("click", () => {
     setSettings(defaults());
     markStale();
+    if (currentResult && reportInput.value.trim()) generate(false);
     try {
       localStorage.removeItem(STORAGE_KEY);
       $("settingsStatus").textContent = "Default filters restored.";
