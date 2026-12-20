@@ -1,0 +1,32 @@
+// Edit this file to change the default filters for everyone.
+// Use six-digit codes in quotes. Keep spaces in keywords such as " HAT ".
+(function (root) {
+  const config = {
+    excluded_codes: [
+      "112608", "112612", "112878",
+      "112880", "113178", "115429",
+      "118552", "119119", "120430",
+      "122578", "122657", "123708",
+      "123712", "123754", "124193"
+    ],
+
+    excluded_keywords: [
+      "220", "150", "SOCK", "GLOVE",
+      "GEOTHERMAL", " HAT ", "HIKING", "ANKLE", "EARHED",
+      "BEANIE", "180 LONG", "FIRST ASCENT", "FULLY", "LINER",
+      "EXOTHERMAL", "TORLESSE"
+    ],
+
+    excluded_sizes: [
+      "ST", "OS", "S1", "S2", "S3",
+      "W1", "W2", "LHZ", "RHZ"
+    ],
+
+    // Optional overrides and the original punctuation-based size rule.
+    always_include_codes: [],
+    exclude_complex_sizes: true
+  };
+
+  if (typeof module === "object" && module.exports) module.exports = config;
+  else root.REFILL_CONFIG = config;
+})(typeof globalThis !== "undefined" ? globalThis : this);
