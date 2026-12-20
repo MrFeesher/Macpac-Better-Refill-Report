@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Stock refill report</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="catalogue.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">▤</span> Stock refill tool</div>
+      <span class="privacy"><span class="privacy-dot"></span> Reports stay in your browser</span>
+    </div>
+  </header>
+  <main class="workspace">
+    <div class="page-heading">
+      <div>
+        <h1>Daily replenishment</h1>
+        <p>Paste the original stock refill report to create a shorter, print-ready list.</p>
+      </div>
+    </div>
+
+    <section class="panel input-panel" aria-labelledby="input-heading">
+      <div class="section-heading">
+        <h2 id="input-heading">Original report</h2>
+        <button class="text-button" type="button" id="clearButton">Clear</button>
+      </div>
+      <label class="sr-only" for="reportInput">Paste the original stock refill report</label>
+      <textarea id="reportInput" rows="8" spellcheck="false" autocomplete="off" placeholder="Paste the entire Stock Refill Report here…"></textarea>
+      <div class="input-actions">
+        <span class="helper">Includes headers, footers and all product rows.</span>
+        <button class="button primary" id="generateButton" type="button">Generate refill report <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="message" id="inputMessage" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <details class="panel filters" id="filterPanel">
+      <summary>
+        <span><strong>Exclusion settings</strong><span class="summary-sub" id="filterSummary"></span></span>
+        <span class="chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="filter-body">
+        <p class="helper">Only your specified exclusions are loaded by default. Add or remove entries as needed, then generate the report again.</p>
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label for="codeInput">Excluded product codes <span class="inline-count" id="codeCount"></span></label>
+            <textarea id="codeInput" rows="5" spellcheck="false" aria-describedby="codeHint"></textarea>
+            <p id="codeHint" class="helper">Enter six-digit product codes separated by spaces, commas or newlines.</p>
+          </div>
+          <div class="filter-field">
+            <label for="keywordInput">Excluded name keywords</label>
+            <textarea id="keywordInput" rows="8" spellcheck="false"></textarea>
+            <p class="helper">One keyword per line. Spaces are kept, including the spaces in “ HAT ”.</p>
+          </div>
+          <div class="filter-field">
+            <label for="sizeInput">Excluded sizes</label>
+            <textarea id="sizeInput" rows="3" spellcheck="false"></textarea>
+            <p class="helper">Exact size codes, separated by spaces or commas.</p>
+            <label class="checkline"><input type="checkbox" id="excludeComplexSizes"> Exclude sizes containing punctuation (e.g. footwear or S/M)</label>
+          </div>
+          <div class="filter-field">
+            <label for="allowInput">Always-include product codes</label>
+            <textarea id="allowInput" rows="3" spellcheck="false" placeholder="Optional"></textarea>
+            <p class="helper">Overrides product, name and size exclusions, but never includes unsold or out-of-stock items.</p>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="button secondary" id="saveFilters" type="button">Save filters on this computer</button>
+          <button class="text-button" id="resetFilters" type="button">Reset defaults</button>
+          <span id="settingsStatus" role="status" class="helper"></span>
+        </div>
+      </div>
+    </details>
+
+    <section class="panel output-panel" id="outputPanel" aria-labelledby="output-heading" hidden>
+      <div class="section-heading output-heading">
+        <div>
+          <h2 id="output-heading">Refill report</h2>
+          <p id="reportDate" class="report-date"></p>
+        </div>
+        <div class="output-actions">
+          <button type="button" class="button secondary" id="copyButton">Copy</button>
+          <button type="button" class="button secondary" id="downloadButton">Save text</button>
+          <label class="receipt-select" for="receiptWidth">Receipt width
+            <select id="receiptWidth">
+              <option value="80" selected>80 mm</option>
+              <option value="58">58 mm</option>
+            </select>
+          </label>
+          <button type="button" class="button primary" id="printButton">Print report</button>
+        </div>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span class="stat-label">To replenish</span><strong id="keptCount">0</strong></div>
+        <div><span class="stat-label">Excluded</span><strong id="excludedCount">0</strong></div>
+        <div><span class="stat-label">Invalid rows</span><strong id="invalidCount">0</strong></div>
+      </div>
+      <p id="warning" class="message warning" hidden></p>
+      <div id="tableWrap" class="table-wrap">
+        <table id="resultTable">
+          <colgroup><col class="receipt-code"><col class="receipt-colour"><col class="receipt-name"><col class="receipt-size"><col class="receipt-sold"><col class="receipt-soh"></colgroup>
+          <thead><tr>
+            <th scope="col"><span class="screen-label">Product</span><span class="receipt-label">Prod</span></th>
+            <th scope="col"><span class="screen-label">Colour</span><span class="receipt-label">Col</span></th>
+            <th scope="col">Name</th>
+            <th scope="col"><span class="screen-label">Size</span><span class="receipt-label">Sz</span></th>
+            <th scope="col" class="number">Sold</th><th scope="col" class="number">SOH</th>
+          </tr></thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+      <p id="emptyResult" class="empty-result" hidden>No products match the current refill rules.</p>
+      <p class="print-total" id="printTotal"></p>
+      <p id="actionStatus" class="helper action-status" role="status"></p>
+      <details class="excluded-details" id="excludedDetails">
+        <summary id="excludedHeading">Review excluded rows</summary>
+        <p class="helper">Check anything that might have been filtered incorrectly before printing.</p>
+        <div class="table-wrap excluded-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>Colour</th><th>Name</th><th>Size</th><th>Sold</th><th>SOH</th><th>Reason</th></tr></thead>
+            <tbody id="excludedBody"></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="excluded-details" id="invalidDetails" hidden>
+        <summary>Review invalid rows</summary>
+        <pre id="invalidRows"></pre>
+      </details>
+    </section>
+
+    <footer>Independent utility. Not an official Macpac system. Only use with your employer's approval.</footer>
+  </main>
+</body>
+</html>
