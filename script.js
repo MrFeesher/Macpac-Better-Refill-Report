@@ -264,6 +264,11 @@
       for (const value of lists[field.key]) {
         const chip = document.createElement("span");
         chip.className = "filter-chip";
+
+        if (field.key === "codes" || field.key === "allowCodes") {
+            chip.title = productNames[value] || "Product name unknown";
+        }
+        
         const text = document.createElement("span");
         text.className = "chip-value";
         text.textContent = value;
