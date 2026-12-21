@@ -391,6 +391,17 @@
     }
 
     const result = filterReport(reportInput.value, settings);
+
+    for (const row of [...result.kept, ...result.excluded]) {
+        productNames[row.code] = row.name;
+    }
+    
+    try {
+        localStorage.setItem(NAME_KEY, JSON.stringify(productNames));
+    } catch (_) {}
+    
+    refreshSettings();
+    
     currentResult = result;
     stale = false;
     document.body.classList.remove("stale");
