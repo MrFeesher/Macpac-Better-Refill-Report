@@ -159,6 +159,17 @@
 
   const $ = id => document.getElementById(id);
   const STORAGE_KEY = "stock-refill-settings-v2:" + location.pathname.replace(/index\.html$/, "");
+
+  const NAME_KEY = STORAGE_KEY + ":product-names";
+  
+  let productNames = {};
+  
+  try {
+      productNames = JSON.parse(localStorage.getItem(NAME_KEY)) || {};
+  } catch (_) {}
+
+
+  
   const reportInput = $("reportInput");
   const codeInput = $("codeInput");
   const keywordInput = $("keywordInput");
