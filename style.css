@@ -848,6 +848,7 @@ footer {
     font-size: 8.5pt;
     font-weight: 600;
     line-height: 1.15;
+    letter-spacing: -0.25pt;
 
     white-space: nowrap;
     color: #000;
@@ -865,7 +866,7 @@ footer {
 
   #resultTable th,
   #resultTable td {
-    padding: .18mm .16mm;
+    padding: .18mm .4mm;
     border: none;
     font-family: inherit;
     font-size: inherit;
