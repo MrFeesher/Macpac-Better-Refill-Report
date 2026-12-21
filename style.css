@@ -416,6 +416,11 @@ input[type="checkbox"] {
   background: #d2e5d9;
 }
 
+#codesList .filter-chip,
+#allowList .filter-chip {
+    cursor: help;
+}
+
 .bulk-edit {
   margin-top: 8px;
   font-size: 12px;
