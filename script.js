@@ -398,8 +398,13 @@
     const result = filterReport(reportInput.value, settings);
 
     for (const row of [...result.kept, ...result.excluded]) {
-        productNames[row.code] = row.name;
+        if (!productNames[row.code]) {
+            productNames[row.code] = row.name;
+        }
     }
+
+
+    
     
     try {
         localStorage.setItem(NAME_KEY, JSON.stringify(productNames));
