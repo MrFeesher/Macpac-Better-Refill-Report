@@ -106,6 +106,12 @@
         return;
       }
       const reason = getReason(parsed.row, filters);
+
+      const override = config.name_overrides?.[parsed.row.code];
+      if (override) {
+        parsed.row.name = override;
+      }
+      
       if (reason) excluded.push({ ...parsed.row, reason });
       else kept.push(parsed.row);
     });
