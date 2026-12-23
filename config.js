@@ -2,6 +2,21 @@
 // Use six-digit codes in quotes. Keep spaces in keywords such as " HAT ".
 (function (root) {
   const config = {
+    name_overrides: {
+      "122549": "UBER JKT W",
+      "122552": "UBER HOOD W",
+      "122553": "UBER LONG W",
+      "122551": "UBER VEST W",
+      "120326": "UBER PRIM JKT W",
+      "122154": "UBER PRIM VEST",
+      "": "UBER JKT M",
+      "": "UBER HOOD M",
+      "": "UBER VEST M",
+      "": "UBER PRIM JKT M",
+      "": "UBER PRIM VEST"
+    }
+
+    
     excluded_codes: [
       "112608", "112612", "112878",
       "112880", "113178", "115429",
