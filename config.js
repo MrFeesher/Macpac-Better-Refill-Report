@@ -1,22 +1,7 @@
 // Edit this file to change the default filters for everyone.
 // Use six-digit codes in quotes. Keep spaces in keywords such as " HAT ".
 (function (root) {
-  const config = {
-    name_overrides: {
-      "122549": "UBER JKT W",
-      "122552": "UBER HOOD W",
-      "122553": "UBER LONG W",
-      "122551": "UBER VEST W",
-      "120326": "UBER PRIM JKT W",
-      "122154": "UBER PRIM VEST",
-      "122548": "UBER JKT M",
-      "122545": "UBER HOOD M",
-      "122550": "UBER VEST M",
-      "120325": "UBER PRIM JKT M",
-      "122094": "UBER PRIM VEST"
-    },
-
-    
+  const config = { 
     excluded_codes: [
       "112608", "112612", "112878",
       "112880", "113178", "115429",
@@ -36,6 +21,20 @@
       "ST", "OS", "S1", "S2", "S3",
       "W1", "W2", "LHZ", "RHZ"
     ],
+
+    name_overrides: {
+      "122549": "UBER JKT W",
+      "122552": "UBER HOOD W",
+      "122553": "UBER LONG W",
+      "122551": "UBER VEST W",
+      "120326": "UBER PRIM JKT W",
+      "122154": "UBER PRIM VEST",
+      "122548": "UBER JKT M",
+      "122545": "UBER HOOD M",
+      "122550": "UBER VEST M",
+      "120325": "UBER PRIM JKT M",
+      "122094": "UBER PRIM VEST"
+    },
 
     // Optional overrides and the original punctuation-based size rule.
     always_include_codes: [],
