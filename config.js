@@ -14,7 +14,7 @@
       "122550": "UBER VEST M",
       "120325": "UBER PRIM JKT M",
       "122094": "UBER PRIM VEST"
-    }
+    },
 
     
     excluded_codes: [
