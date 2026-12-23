@@ -272,7 +272,7 @@
         chip.className = "filter-chip";
 
         if (field.key === "codes" || field.key === "allowCodes") {
-            chip.title = productNames[value] || "Product name unknown";
+            chip.title = config.name_overrides?.[value] || productNames[value] || "Product name unknown";
         }
         
         const text = document.createElement("span");
