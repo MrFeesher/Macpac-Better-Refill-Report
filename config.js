@@ -40,7 +40,8 @@
       "122545": "UBER HOOD M",
       "122550": "UBER VEST M",
       "120325": "UBER PRIM JKT M",
-      "122094": "UBER PRIM VEST"
+      "122094": "UBER PRIM VEST",
+      "122546": "UBER HOOD KIDS",
     },
 
     // Optional overrides and the original punctuation-based size rule.
