@@ -9,6 +9,10 @@
   const DEFAULT_KEYWORDS = config.excluded_keywords;
   const DEFAULT_SIZES = config.excluded_sizes;
 
+  const mensSizes = new Set([
+      "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"
+  ]);
+
   function defaults() {
     return {
       codes: [...DEFAULT_CODES],
@@ -115,6 +119,10 @@
       if (reason) excluded.push({ ...parsed.row, reason });
       else kept.push(parsed.row);
     });
+
+    kept.sort((a, b) =>
+      Number(mensSizes.has(b.size)) - Number(mensSizes.has(a.size))
+    );
     return { kept, excluded, invalid, ignored, dates: [...dates] };
   }
 
@@ -357,8 +365,17 @@
 
   function appendRows(tbody, rows, showReason) {
     const fragment = document.createDocumentFragment();
-    rows.forEach(row => {
+    rows.forEach((row, index) => {
       const tr = document.createElement("tr");
+  
+      if (
+          !showReason &&
+          index > 0 &&
+          mensSizes.has(rows[index - 1].size) &&
+          !mensSizes.has(row.size)
+      ) {
+          tr.classList.add("group-break");
+      }
       const values = [row.code, row.colour, row.name, row.size, row.sold, row.soh];
       if (showReason) values.push(row.reason);
       values.forEach(value => {
