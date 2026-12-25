@@ -149,22 +149,7 @@
     return (Math.floor(Math.min(maxFontPt, fitPt) * 100) / 100) * 1.5;
   }
 
-  function formatText(result) {
-    const { labels, fields, widths } = reportColumns(result);
-    const format = row => row.map((cell, index) =>
-      index >= 4 ? cell.padStart(widths[index]) : cell.padEnd(widths[index])
-    ).join(" ");
-    const header = format(labels);
-    return [
-      ...(result.dates.length ? ["Transaction date: " + result.dates.join(", "), ""] : []),
-      header,
-      ...fields.map(format),
-      "",
-      "Total rows to replenish: " + result.kept.length
-    ].join("\n");
-  }
-
-  const api = { defaults, parseCodes, parseLine, filterReport, formatText, receiptFontSize, DEFAULT_CODES, DEFAULT_KEYWORDS, DEFAULT_SIZES };
+  const api = { defaults, parseCodes, parseLine, filterReport, receiptFontSize, DEFAULT_CODES, DEFAULT_KEYWORDS, DEFAULT_SIZES };
   if (typeof module === "object" && module.exports) {
     module.exports = api;
     return;
