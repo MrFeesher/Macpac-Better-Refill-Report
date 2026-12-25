@@ -249,7 +249,7 @@
   }
 
   function setOutputEnabled(enabled) {
-    ["copyButton", "downloadButton", "printButton"].forEach(id => { $(id).disabled = !enabled; });
+    $("printButton").disabled = !enabled;
     rowActionButtons.forEach(button => { button.disabled = !enabled; });
   }
 
