@@ -513,43 +513,6 @@
     }
   });
 
-  $("copyButton").addEventListener("click", async () => {
-    if (stale || !currentResult || !currentResult.kept.length) return;
-    const value = formatText(currentResult);
-    try {
-      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
-      else throw new Error("Clipboard unavailable");
-      $("actionStatus").textContent = "Report copied to clipboard.";
-    } catch (_) {
-      const textarea = document.createElement("textarea");
-      textarea.value = value;
-      textarea.className = "sr-only";
-      document.body.append(textarea);
-      textarea.select();
-      let copied = false;
-      try { copied = document.execCommand("copy"); } catch (_) {}
-      textarea.remove();
-      $("actionStatus").textContent = copied
-        ? "Report copied to clipboard."
-        : "Clipboard access unavailable. Use Save text instead.";
-    }
-  });
-
-  $("downloadButton").addEventListener("click", () => {
-    if (stale || !currentResult || !currentResult.kept.length) return;
-    const blob = new Blob([formatText(currentResult)], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "refill_report.txt";
-    document.body.append(a);
-    a.click();
-    a.remove();
-    // Keep the object URL valid briefly for browsers that start downloads asynchronously.
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $("actionStatus").textContent = "Text download requested.";
-  });
-
   $("printButton").addEventListener("click", () => {
     if (stale || !currentResult || !currentResult.kept.length) return;
     window.print();
