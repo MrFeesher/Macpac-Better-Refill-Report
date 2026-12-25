@@ -243,7 +243,7 @@
     stale = true;
     document.body.classList.add("stale");
     setOutputEnabled(false);
-    setMessage($("warning"), "The report or filters have changed. Generate a new report before printing or copying.");
+    setMessage($("warning"), "The report or filters have changed. Generate a new report before printing.");
   }
 
   function refreshSettings() {
