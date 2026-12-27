@@ -42,6 +42,16 @@
       "120325": "UBER PRIM JKT M",
       "122094": "UBER PRIM VEST",
       "122546": "UBER HOOD KIDS",
+      "123623": "HRTG FLEECE M",
+      "123625": "HRTG FLC PANT M",
+      "123624": "HRTG FLEECE W",
+      "123626": "HRTG FLC PANT W",
+      "123630": "HRTG FLEECE KID",
+      "123631": "HRTG PANT KIDS",
+      "123560": "HRTG FLC WBRK W",
+      "123554": "HRTG FLC WBRK M",
+      "122639": "HRTF FLC WPRF W",
+      "122632": "HRTF FLC WPRF M",
     },
 
     // Optional overrides and the original punctuation-based size rule.
