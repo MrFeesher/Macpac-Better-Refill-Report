@@ -52,6 +52,20 @@
       "123554": "HRTG FLC WBRK M",
       "122639": "HRTF FLC WPRF W",
       "122632": "HRTF FLC WPRF M",
+      "121300": "MNTN CARGO PANT",
+      "121237": "MNTN CARGO SHORT",
+      "124021": "WESTPORT PANT",
+      "124020": "WESTPORT SHORT",
+      "119656": "LYELL MERINO LS",
+      "113532": "LYELL MERINO SS",
+      "113471": "ROCKOVER M",
+      "113480": "ROCKOVER W",
+      "114651": "ROCKOVER KIDS",
+      "123210": "STASH RAIN PANT",
+      "123826": "STASH PANT M",
+      "123832": "STASH PANT W",
+      "123829": "STASH SHORT M",
+      "123835": "STASH SHORT W"
     },
 
     // Optional overrides and the original punctuation-based size rule.
