@@ -138,18 +138,6 @@
     return { labels, fields, widths };
   }
 
-  // // Fit all six non-wrapping columns in the printable area. Courier New
-  // // and Liberation Mono have ~0.6em glyphs; allow 0.62em plus cell padding.
-  // function receiptFontSize(result, widthMm) {
-  //   const { widths } = reportColumns(result);
-  //   const characters = widths.reduce((total, width) => total + width, 0);
-  //   const cellPaddingMm = widths.length * 0.32;
-  //   const maxFontPt = widthMm === 48 ? 7 : 8;
-  //   const fitPt = (widthMm - cellPaddingMm - 1.2) / (characters * 0.62 * 25.4 / 72);
-  //   return (Math.floor(Math.min(maxFontPt, fitPt) * 100) / 100) * 1.5;
-  // }
-
-  // const api = { defaults, parseCodes, parseLine, filterReport, receiptFontSize, DEFAULT_CODES, DEFAULT_KEYWORDS, DEFAULT_SIZES };
     const api = { defaults, parseCodes, parseLine, filterReport, DEFAULT_CODES, DEFAULT_KEYWORDS, DEFAULT_SIZES };
   if (typeof module === "object" && module.exports) {
     module.exports = api;
@@ -193,23 +181,12 @@
     return lines.join("\n");
   }
 
-  // function loadSavedSettings() {
-  //   try {
-  //     const value = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  //     if (value && [value.codes, value.keywords, value.sizes, value.allowCodes]
-  //       .every(list => Array.isArray(list) && list.every(entry => typeof entry === "string"))) {
-  //       return { ...value, excludeComplexSizes: Boolean(value.excludeComplexSizes) };
-  //     }
-  //   } catch (_) { /* A blocked or unavailable localStorage should not prevent use. */ }
-  //   return defaults();
-  // }
   function loadSavedSettings() {
     const settings = defaults();
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (!saved) return settings;
       for (const key of ["codes", "keywords", "sizes", "allowCodes"]) {
-        // saved[key] is the old full-list format.
         const added = saved.added?.[key] ?? saved[key] ?? [];
         const removed = saved.removed?.[key] ?? [];
         settings[key] = [...new Set([...settings[key], ...added])]
@@ -222,7 +199,6 @@
     return settings;
   }
   
-
   function getSettings() {
     const codeValues = parseCodes(codeInput.value);
     const allowValues = parseCodes(allowInput.value);
@@ -309,14 +285,6 @@
     }
   }
 
-  // function storeSettings(settings) {
-  //   try {
-  //     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  //     return true;
-  //   } catch (_) {
-  //     return false;
-  //   }
-  // }
   function storeSettings(settings) {
     const base = defaults();
     const saved = { added: {}, removed: {} };
@@ -334,9 +302,6 @@
       return false;
     }
   }
-
-
-
   
   function applyQuickEdit(field, rawValue, adding, fromRow = false) {
     const status = fromRow ? $("actionStatus") : $("settingsStatus");
@@ -471,8 +436,7 @@
       ? "Transaction date: " + result.dates.join(", ") : "";
     $("printTotal").textContent = "Total rows to replenish: " + result.kept.length;
     rowActionButtons = [];
-    // document.body.style.setProperty("--receipt-font-80", receiptFontSize(result, 68) + "pt");
-    // document.body.style.setProperty("--receipt-font-58", receiptFontSize(result, 48) + "pt");
+
     appendRows($("resultBody"), result.kept, false);
     appendRows($("excludedBody"), result.excluded, true);
     $("tableWrap").hidden = !result.kept.length;
