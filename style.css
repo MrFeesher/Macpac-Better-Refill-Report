@@ -929,3 +929,8 @@ footer {
     color: #000;
   }
 }
+
+#resultTable th:nth-child(5),
+#resultTable td:nth-child(5) {
+  display: none;
+}
